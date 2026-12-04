@@ -11,7 +11,9 @@ import com.communityconnect.backend.entity.Organization;
 import com.communityconnect.backend.entity.OrganizationMembership;
 import com.communityconnect.backend.entity.User;
 import com.communityconnect.backend.repository.OrganizationMembershipRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -105,7 +107,7 @@ public class OrganizationMembershipService {
 
         //check if membership exists
         if(membershipRepository.existsByUserAndOrganization(user, organization)){
-            throw new IllegalArgumentException("User already has a membership in this organization.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "User already has a membership in this organization.");
         }
 
         //if membership does not exist

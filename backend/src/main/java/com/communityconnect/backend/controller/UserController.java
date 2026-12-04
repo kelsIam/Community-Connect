@@ -10,6 +10,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 //tells Spring this class handles HTTP requests and returns data (typically JSON)
 @RestController
 //establishes the base URL for all endpoints in this controller
@@ -23,21 +25,21 @@ public class UserController {
         this.userService = userService;
     }
 
+    // Get all active users
+    @GetMapping
+    public List<UserResponse> getAllUsers() {
+        return userService.getAllUsers()
+                .stream()
+                .filter(User::isActive)
+                .map(this::toUserResponse)
+                .toList();
+    }
+
     //retrieving user
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
     public UserResponse getUserById(@PathVariable Long id){
         User user = userService.getUserById(id);
-        return new UserResponse(
-                user.getId(),
-                user.getFirstName(),
-                user.getFirstName(),
-                user.getEmail(),
-                user.getPhone(),
-                user.getProfilePhotoUrl(),
-                user.getCreatedAt(),
-                user.getUpdatedAt(),
-                user.isActive()
-        );
+        return toUserResponse(user);
     }
 
     //creating/registering user
@@ -54,17 +56,7 @@ public class UserController {
 
         User savedUser = userService.saveUser(user);
 
-        return new UserResponse(
-                savedUser.getId(),
-                savedUser.getFirstName(),
-                savedUser.getLastName(),
-                savedUser.getEmail(),
-                savedUser.getPhone(),
-                savedUser.getProfilePhotoUrl(),
-                savedUser.getCreatedAt(),
-                savedUser.getUpdatedAt(),
-                savedUser.isActive()
-        );
+        return toUserResponse(savedUser);
     }
 
     //updating user
@@ -73,24 +65,29 @@ public class UserController {
     @PutMapping("/{id}")
     public UserResponse updateUserProfile(@PathVariable Long id, @Valid @RequestBody UpdateProfileRequest request){
         User updatedUser = userService.updateUserProfile(id, request);
-        return new UserResponse(
-                updatedUser.getId(),
-                updatedUser.getFirstName(),
-                updatedUser.getLastName(),
-                updatedUser.getEmail(),
-                updatedUser.getPhone(),
-                updatedUser.getProfilePhotoUrl(),
-                updatedUser.getCreatedAt(),
-                updatedUser.getUpdatedAt(),
-                updatedUser.isActive()
-        );
+        return toUserResponse(updatedUser);
     }
 
     //deactivating user
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivateUser(@PathVariable Long id){
-        userService.deactiveUser(id);
+        userService.deactivateUser(id);
+    }
+
+    //convert user entity into userResponseDTO
+    private UserResponse toUserResponse(User user){
+        return new UserResponse(
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getProfilePhotoUrl(),
+                user.getCreatedAt(),
+                user.getUpdatedAt(),
+                user.isActive()
+        );
     }
 }
 //When the frontend requests GET /api/users/1:

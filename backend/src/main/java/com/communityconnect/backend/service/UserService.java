@@ -91,7 +91,7 @@ public class UserService {
     }
 
     //deactivating user
-    public User deactiveUser(Long id){
+    public User deactivateUser(Long id){
         User user = getUserById(id);
         if(!user.isActive()){
             return user;
