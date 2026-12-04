@@ -13,4 +13,8 @@ public interface OrganizationRepository extends JpaRepository<Organization, Long
         //deleteById() deletes an organization
 
     //custom queries for when we implement organization management
+
+    //Spring Data JPA automatically implements existsByEmail() based on the method name
+    //just like with UserRepository
+    boolean existsByEmail(String email);
 }

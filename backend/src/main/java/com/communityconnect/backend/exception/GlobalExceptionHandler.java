@@ -2,6 +2,7 @@ package com.communityconnect.backend.exception;
 
 //centralize how our API handles errors instead of requiring every controller to handle them individually
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -30,5 +31,16 @@ public class GlobalExceptionHandler {
         Map<String, String> error = new HashMap<>();
         error.put("error", exception.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    //deleting an org that still has memberships or invitations can violate database foreign-key constraints
+    //want API to return 409 Conflict isntead of an unhelpful server error
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDataIntegrityViolation(DataIntegrityViolationException exception){
+        Map<String, String> error = new HashMap<>();
+
+        error.put("error", "This operation conflicts with existing records or database constraints.");
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 }

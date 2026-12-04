@@ -18,6 +18,7 @@ public class UserController {
     private final UserService userService;
 
     //what is this for?
+    //constructor
     public UserController(UserService userService){
         this.userService = userService;
     }

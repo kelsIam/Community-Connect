@@ -22,7 +22,10 @@ public class UserResponse {
 
     //parameterized constructors let us create DTOs with all their values at once
     //no password field, intentional!
-    public UserResponse(Long id, String firstName, String lastName, String email, String phone, String profilePhotoUrl, LocalDateTime createdAt, LocalDateTime updatedAt, boolean active) {
+    public UserResponse(
+            Long id, String firstName, String lastName,
+            String email, String phone, String profilePhotoUrl,
+            LocalDateTime createdAt, LocalDateTime updatedAt, boolean active) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;

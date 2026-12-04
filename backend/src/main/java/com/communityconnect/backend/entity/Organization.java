@@ -26,8 +26,8 @@ public class Organization {
     @Column(length = 30)
     private String phone;
 
-    @Column(name = "logo_url", length = 500)
-    private String logo_url;
+    @Column(name = "logoUrl", length = 500)
+    private String logoUrl;
 
     @Column(name = "website_url", length = 500)
     private String websiteUrl;
@@ -59,7 +59,7 @@ public class Organization {
     private LocalDateTime updatedAt;
 
     //Required by JPA
-    protected Organization(){}
+    public Organization(){}
 
     //Automatically set timestamps
     //runs before a new record is inserted
@@ -84,7 +84,7 @@ public class Organization {
         return name;
     }
 
-    public void setName(String organizationName) {
+    public void setName(String name) {
         this.name = name;
     }
 
@@ -113,11 +113,11 @@ public class Organization {
     }
 
     public String getLogoUrl() {
-        return logo_url;
+        return logoUrl;
     }
 
-    public void setProfilePhotoUrl(String profilePhotoUrl) {
-        this.logo_url = logo_url;
+    public void setLogoUrl(String logoUrl) {
+        this.logoUrl = logoUrl;
     }
 
     public String getWebsiteUrl() {
