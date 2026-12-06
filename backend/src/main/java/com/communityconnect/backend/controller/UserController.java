@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -28,19 +29,26 @@ public class UserController {
         this.jwtService = jwtService;
     }
 
-    // Get all active users
-    @GetMapping
-    public List<UserResponse> getAllUsers() {
-        return userService.getAllUsers()
-                .stream()
-                .filter(User::isActive)
-                .map(this::toUserResponse)
-                .toList();
-    }
+//    // Get all active users
+//    @GetMapping
+//    public List<UserResponse> getAllUsers() {
+//        return userService.getAllUsers()
+//                .stream()
+//                .filter(User::isActive)
+//                .map(this::toUserResponse)
+//                .toList();
+//    }
 
     //retrieving user
     @GetMapping("/{id}")
     public UserResponse getUserById(@PathVariable Long id){
+        //protect
+        if (!getCurrentUserId().equals(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You can only view your own profile."
+            );
+        }
         User user = userService.getUserById(id);
         return toUserResponse(user);
     }
@@ -91,6 +99,13 @@ public class UserController {
     // update the permitted fields, and save the changes
     @PutMapping("/{id}")
     public UserResponse updateUserProfile(@PathVariable Long id, @Valid @RequestBody UpdateProfileRequest request){
+        //protect
+        if (!getCurrentUserId().equals(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You can only update your own profile."
+            );
+        }
         User updatedUser = userService.updateUserProfile(id, request);
         return toUserResponse(updatedUser);
     }
@@ -108,7 +123,21 @@ public class UserController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivateUser(@PathVariable Long id){
+        //protect
+        if (!getCurrentUserId().equals(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You can only deactivate your own account."
+            );
+        }
         userService.deactivateUser(id);
+    }
+
+    private Long getCurrentUserId() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        return (Long) authentication.getPrincipal();
     }
 
     //convert user entity into userResponseDTO

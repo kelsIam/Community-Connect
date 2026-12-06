@@ -20,6 +20,7 @@ public class InvitationService {
     private final InvitationRepository invitationRepository;
     private final UserService userService;
     private final OrganizationService organizationService;
+    private final OrganizationMembershipService membershipService;
 
     //what is secure random?
     //Java's SecureRandom used here to generate unpredictable values
@@ -28,13 +29,12 @@ public class InvitationService {
 
     //constructor
     public InvitationService(
-            InvitationRepository invitationRepository,
-            UserService userService,
-            OrganizationService organizationService) {
-
+            InvitationRepository invitationRepository, UserService userService,
+            OrganizationService organizationService,OrganizationMembershipService membershipService) {
         this.invitationRepository = invitationRepository;
         this.userService = userService;
         this.organizationService = organizationService;
+        this.membershipService = membershipService;
     }
 
     //Create an invitation
@@ -76,6 +76,17 @@ public class InvitationService {
             throw new IllegalArgumentException("This invitation has expired.");
         }
         return invitation;
+    }
+
+    // Accept an invitation and create an active organization membership
+    public void acceptInvitation(String code, Long userId) {
+        Invitation invitation = getValidInvitation(code);
+        membershipService.createMembership(
+                userId,
+                invitation.getOrganization().getId(),
+                invitation.getRole(),
+                "ACTIVE"
+        );
     }
 
     // Retrieve an invitation by ID

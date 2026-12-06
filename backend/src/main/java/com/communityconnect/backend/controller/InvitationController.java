@@ -54,6 +54,16 @@ public class InvitationController {
         return toInvitationResponse(invitation);
     }
 
+    // Accept an invitation using the authenticated user's account
+        //user's identity comes from their JWT
+    @PostMapping("/accept/{code}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void acceptInvitation(@PathVariable String code) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long userId = (Long) authentication.getPrincipal();
+        invitationService.acceptInvitation(code, userId);
+    }
+
     //DELETE /api/invitations/{id}  --deactivate an invitation
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deactivateInvitation(@PathVariable Long id){
