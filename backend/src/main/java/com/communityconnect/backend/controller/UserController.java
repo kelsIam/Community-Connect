@@ -1,13 +1,14 @@
 package com.communityconnect.backend.controller;
 
 
-import com.communityconnect.backend.dto.RegisterRequest;
-import com.communityconnect.backend.dto.UpdateProfileRequest;
-import com.communityconnect.backend.dto.UserResponse;
+import com.communityconnect.backend.dto.*;
 import com.communityconnect.backend.entity.User;
+import com.communityconnect.backend.security.JwtService;
 import com.communityconnect.backend.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,11 +19,13 @@ import java.util.List;
 @RequestMapping("/api/users") //what does this do again?
 public class UserController {
     private final UserService userService;
+    private final JwtService jwtService;
 
-    //what is this for?
+    //what is this for? -- constructor dependency injection
     //constructor
-    public UserController(UserService userService){
+    public UserController(UserService userService, JwtService jwtService){
         this.userService = userService;
+        this.jwtService = jwtService;
     }
 
     // Get all active users
@@ -59,6 +62,30 @@ public class UserController {
         return toUserResponse(savedUser);
     }
 
+    //logging in user
+        //receives email and password, verify credentials through UserService, generate a JWT using user's ID and email
+            //return user's info and token
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request){
+        User user = userService.login(request.getEmail(), request.getPassword());
+        String token = jwtService.generateToken(user.getId(), user.getEmail());
+        return new LoginResponse(
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                token
+        );
+    }
+
+    @GetMapping("/me")
+    public UserResponse getCurrentUser(){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long userId = (Long) authentication.getPrincipal();
+        User user = userService.getUserById(userId);
+        return toUserResponse(user);
+    }
+
     //updating user
     //the controller will receive the DTO, the service will retrieve the existing user,
     // update the permitted fields, and save the changes
@@ -66,6 +93,15 @@ public class UserController {
     public UserResponse updateUserProfile(@PathVariable Long id, @Valid @RequestBody UpdateProfileRequest request){
         User updatedUser = userService.updateUserProfile(id, request);
         return toUserResponse(updatedUser);
+    }
+
+    //users update their profile
+    @PutMapping("/me")
+    public UserResponse updateCurrentUser(@Valid @RequestBody UpdateProfileRequest request){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long userId = (Long) authentication.getPrincipal();
+        User user = userService.updateUserProfile(userId, request);
+        return toUserResponse(user);
     }
 
     //deactivating user

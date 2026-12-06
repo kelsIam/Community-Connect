@@ -4,9 +4,13 @@ import com.communityconnect.backend.dto.OrganizationRequest;
 import com.communityconnect.backend.dto.OrganizationResponse;
 import com.communityconnect.backend.dto.UpdateOrgProfileRequest;
 import com.communityconnect.backend.entity.Organization;
+import com.communityconnect.backend.service.OrganizationMembershipService;
 import com.communityconnect.backend.service.OrganizationService;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,10 +21,13 @@ import java.util.List;
 @RequestMapping("/api/organizations") //what does this do again?
 public class OrganizationController {
     private final OrganizationService organizationService;
+    private final OrganizationMembershipService membershipService;
 
     //constructor
-    public OrganizationController(OrganizationService organizationService){
+    public OrganizationController(OrganizationService organizationService,
+                                  OrganizationMembershipService membershipService){
         this.organizationService = organizationService;
+        this.membershipService = membershipService;
     }
 
     //retrieving all organizations
@@ -40,6 +47,7 @@ public class OrganizationController {
     }
 
     //creating/registering org
+    @Transactional
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrganizationResponse createOrganization(@Valid @RequestBody OrganizationRequest request){
@@ -61,6 +69,14 @@ public class OrganizationController {
 
         //create saved org from orgService's saveOrg method, param = org
         Organization savedOrganization = organizationService.saveOrganization(organization);
+        //creates the org and its creator's admin membership in the same transaction
+        membershipService.createMembership(
+                getCurrentUserId(),
+                savedOrganization.getId(),
+                "ADMIN",
+                "ACTIVE"
+        );
+
         //return new UserResponse using savedOrg and get methods from orgResponse
         return toOrganizationResponse(savedOrganization);
     }
@@ -68,6 +84,11 @@ public class OrganizationController {
     //updating org
     @PutMapping("/{id}")
     public OrganizationResponse updatedOrganizationProfile(@PathVariable Long id, @Valid @RequestBody UpdateOrgProfileRequest request){
+        //protect org updates
+        membershipService.requireOrganizationAdmin(
+                getCurrentUserId(),
+                id
+        );
         //initialize updatedOrg var with OrgService's updateOrgProfile method
         Organization updatedOrganization = organizationService.updateOrganizationProfile(id, request);
         //return new orgResponse using updatedUser and get methods from orgResponse
@@ -78,8 +99,20 @@ public class OrganizationController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteOrganization(@PathVariable Long id){
+        //protect org deletion
+        membershipService.requireOrganizationAdmin(
+                getCurrentUserId(),
+                id
+        );
         //use orgService's deactivateOrg method
         organizationService.deleteOrganization(id);
+    }
+
+    private Long getCurrentUserId() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        return (Long) authentication.getPrincipal();
     }
 
     //convert Organization entity into OrganizationResponse DTO

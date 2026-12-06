@@ -3,6 +3,8 @@ package com.communityconnect.backend.dto;
 //defines the information the API is allowed to return about a user
 //returns safe user information
 
+import com.communityconnect.backend.entity.User;
+
 import java.time.LocalDateTime;
 
 public class UserResponse {

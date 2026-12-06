@@ -7,6 +7,7 @@ import com.communityconnect.backend.dto.UpdateProfileRequest;
 import com.communityconnect.backend.entity.User;
 import com.communityconnect.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,6 +23,25 @@ public class UserService {
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+    }
+
+    //login verification logic:
+        //backend checks whether email belongs to an existing account, if it's active,
+        //and if submitted password matches the stored BCrypt hash
+    public User login(String email, String rawPassword){
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        //retrieves the account
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password."));
+        //prevents deactivated accounts from logging in
+        if(!user.isActive()){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
+        }
+        //compares the submitted password against the stored BCrypt hash
+        if(!passwordEncoder.matches(rawPassword, user.getPassword())){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
+        }
+        return user;
     }
 
     //Retrieve all users

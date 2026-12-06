@@ -78,6 +78,12 @@ public class InvitationService {
         return invitation;
     }
 
+    // Retrieve an invitation by ID
+    public Invitation getInvitationById(Long invitationId) {
+        return invitationRepository.findById(invitationId)
+                .orElseThrow(() -> new IllegalArgumentException("Invitation not found with ID: " + invitationId));
+    }
+
     //Deactivate an invitation
     public Invitation deactiveInvitation(Long invitationId){
         Invitation invitation = invitationRepository.findById(invitationId)

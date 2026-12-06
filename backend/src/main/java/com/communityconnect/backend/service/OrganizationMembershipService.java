@@ -7,10 +7,13 @@ package com.communityconnect.backend.service;
     //role and status values are validated against our allowed values
 //these methods provide the basic operations, they don't yet verify whether the person making the change has permission to do so. That will come in later authorization work.
 
+import com.communityconnect.backend.dto.OrganizationRequest;
 import com.communityconnect.backend.entity.Organization;
 import com.communityconnect.backend.entity.OrganizationMembership;
 import com.communityconnect.backend.entity.User;
 import com.communityconnect.backend.repository.OrganizationMembershipRepository;
+import com.communityconnect.backend.repository.OrganizationRepository;
+import com.communityconnect.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,6 +29,8 @@ public class OrganizationMembershipService {
     private final OrganizationMembershipRepository membershipRepository;
     private final UserService userService;
     private final OrganizationService organizationService;
+    private final UserRepository userRepository;
+    private final OrganizationRepository organizationRepository;
 
     //user roles
     private static final Set<String> ALLOWED_ROLES =
@@ -37,12 +42,14 @@ public class OrganizationMembershipService {
 
     //constructor for all three variables
     public OrganizationMembershipService(
-            OrganizationMembershipRepository membershipRepository,
-            UserService userService,
-            OrganizationService organizationService) {
+            OrganizationMembershipRepository membershipRepository, UserService userService,
+            OrganizationService organizationService, UserRepository userRepository,
+            OrganizationRepository organizationRepository) {
         this.membershipRepository = membershipRepository;
         this.userService = userService;
         this.organizationService = organizationService;
+        this.userRepository = userRepository;
+        this.organizationRepository = organizationRepository;
     }
 
     //Retrieve all memberships
@@ -68,6 +75,38 @@ public class OrganizationMembershipService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Membership not found with ID: " + id
                 ));
+    }
+
+    //retrieve active membership
+        //confirms user and org exist, confirms user has membership, rejects inactive/pending memberships,
+        // returns membership so we can inspect its role
+    public OrganizationMembership getActiveMembership(Long userId, Long organizationId){
+        OrganizationMembership membership = membershipRepository.findByUserAndOrganization(
+                userRepository.findById(userId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found.")),
+                organizationRepository.findById(organizationId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Organization not found."))
+        ).orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
+                "You are not a member of this organization."));
+
+        if(!"ACTIVE".equalsIgnoreCase(membership.getStatus())){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your organization membership is not active.");
+        }
+        return membership;
+    }
+
+    //admin only authorization check
+        //checks if user has membership in org, if membership is active, and that their role is ADMIN
+        //checking the role on the membership not the user account
+    public OrganizationMembership requireOrganizationAdmin(Long userId, Long organizationId) {
+        OrganizationMembership membership = getActiveMembership(userId, organizationId);
+
+        if (!"ADMIN".equalsIgnoreCase(membership.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "You must be an organization admin to perform this action.");
+        }
+
+        return membership;
     }
 
     //Validate role
@@ -132,6 +171,13 @@ public class OrganizationMembershipService {
         validateRole(role);
         role = role.toUpperCase(Locale.ROOT);
         OrganizationMembership membership = getMembershipById(membershipId);
+        //prevents role changes on memberships that aren't active
+        if (!"ACTIVE".equalsIgnoreCase(membership.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot change the role of an inactive or pending membership."
+            );
+        }
         membership.setRole(role);
         return membershipRepository.save(membership);
     }
