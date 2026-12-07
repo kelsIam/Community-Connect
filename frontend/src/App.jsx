@@ -1,121 +1,120 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+
 import './App.css'
+import { useState } from 'react'
+import Register from './components/Register.jsx'
 
 function App() {
-  const [count, setCount] = useState(0)
-
+//connecting form to landing page -- view state and conditional rendering
+    const [view, setView] = useState('home')
+    if (view === 'register'){
+        return <Register onBack = {() => setView('home')} />
+    }
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <header className="navbar">
+        <a href="/" className="brand">
+          <span className="brand-icon">C</span>
+          <span>Community Connect</span>
+        </a>
 
-      <div className="ticks"></div>
+        <nav className="nav-links">
+          <a href="#organizations">Explore Organizations</a>
+          <a href="#about">About</a>
+        </nav>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="nav-actions">
+          <button className="button button-outline">Log in</button>
+          <button className="button button-primary" onClick={() => setView('register')}>Sign up</button>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <main>
+        <section className="hero-section">
+          <div className="hero-content">
+            <span className="eyebrow">STRONGER COMMUNITIES START HERE</span>
+
+            <h1>
+              Find your people.
+              <br />
+              Make a difference.
+            </h1>
+
+            <p>
+              Connect with local organizations, discover meaningful
+              opportunities, and find your place in a community that cares.
+            </p>
+
+            <div className="hero-actions">
+              <button className="button button-primary button-large">
+                Explore organizations
+              </button>
+              <button className="button button-outline button-large" onClick={() => setView('register')}>
+                Create an account
+              </button>
+            </div>
+          </div>
+
+          <div className="hero-visual">
+            <div className="visual-card visual-main">
+              <span className="visual-symbol">✳</span>
+              <h2>Small actions.</h2>
+              <h2>Stronger communities.</h2>
+              <p>There's a place for everyone.</p>
+            </div>
+
+            <div className="visual-card visual-note">
+              <span>♥</span>
+              <p>Belonging begins with connection.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="features-section" id="about">
+          <div className="section-heading">
+            <span className="eyebrow">HOW IT WORKS</span>
+            <h2>Connection makes change possible.</h2>
+            <p>
+              Discover ways to get involved and build relationships
+              with organizations doing meaningful work.
+            </p>
+          </div>
+
+          <div className="feature-grid">
+            <article className="feature-card" id="organizations">
+              <span className="feature-icon">⌕</span>
+              <h3>Discover organizations</h3>
+              <p>
+                Explore community organizations and find causes
+                that matter to you.
+              </p>
+            </article>
+
+            <article className="feature-card">
+              <span className="feature-icon">♡</span>
+              <h3>Find your community</h3>
+              <p>
+                Connect with people and organizations that
+                share your interests.
+              </p>
+            </article>
+
+            <article className="feature-card">
+              <span className="feature-icon">✳</span>
+              <h3>Make an impact</h3>
+              <p>
+                Get involved, contribute your skills, and
+                support meaningful work.
+              </p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <span>Community Connect</span>
+        <span>Building stronger communities together.</span>
+      </footer>
+    </div>
   )
 }
 
