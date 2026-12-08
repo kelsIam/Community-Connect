@@ -1,5 +1,5 @@
-
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import CreateOrganization from './CreateOrganization'
 import { apiRequest } from '../services/api'
 
 function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations }) {
@@ -7,6 +7,20 @@ function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+
+  //membership
+  const [memberships, setMemberships] = useState([])
+  const [membershipsLoading, setMembershipsLoading] = useState(true)
+  const [membershipsError, setMembershipsError] = useState('')
+
+  //orgs
+  const [showCreateOrganization, setShowCreateOrganization] = useState(false)
+
+  //invitations
+  const [invitationCode, setInvitationCode] = useState('')
+  const [invitationLoading, setInvitationLoading] = useState(false)
+  const [invitationError, setInvitationError] = useState('')
+  const [invitationSuccess, setInvitationSuccess] = useState('')
 
   const [formData, setFormData] = useState({
     firstName: user.firstName || '',
@@ -69,6 +83,67 @@ function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations
       setLoading(false)
     }
   }
+
+//load memberships
+    const loadMemberships = useCallback(async () => { setMembershipsLoading(true), setMembershipsError('')
+        try {
+            const membershipData = await apiRequest(
+            `/api/memberships/user/${user.id}`,
+            { headers: { Authorization: `Bearer ${token}`, }, }, )
+            const membershipList = await Promise.all( membershipData.map(async (membership) => {
+                const organization = await apiRequest(
+                `/api/organizations/${membership.organizationId}`,
+                { headers: { Authorization: `Bearer ${token}`, }, }, )
+            return { ...membership, organization, } }), )
+            setMemberships(membershipList)
+        } catch (err) {
+            setMembershipsError(err.message)
+        } finally {
+            setMembershipsLoading(false)
+        }
+    }, [user.id, token])
+
+    //uses existing {userId} endpoint
+    //fetches each associated org to display name//keeps dashboard's org list tied to the logged-in user
+    //prevents the effect from depending on a newly created function on every render
+    useEffect(() => {
+      loadMemberships()
+    }, [loadMemberships])
+
+    //accept an Invite
+    async function handleAcceptInvitation(event) {
+      event.preventDefault()
+      setInvitationError('')
+      setInvitationSuccess('')
+      setInvitationLoading(true)
+
+      try {
+        await apiRequest(
+          `/api/invitations/accept/${encodeURIComponent(invitationCode.trim())}`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        )
+
+        setInvitationSuccess('You have successfully joined the organization.')
+        setInvitationCode('')
+        await loadMemberships()
+      } catch (err) {
+        setInvitationError(err.message)
+      } finally {
+        setInvitationLoading(false)
+      }
+    }
+
+    //created org
+    function handleOrganizationCreated(organization) {
+      setShowCreateOrganization(false)
+      setSuccess(`${organization.name} was created successfully.`)
+      loadMemberships()
+    }
 
   return (
     <div className="app">
@@ -247,6 +322,108 @@ function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations
               </div>
             )}
           </section>
+
+{/* one place for users to see their memberships, create an org, and join an existing one */}
+<section className="profile-card membership-card">
+  <div className="profile-card-heading">
+    <h2>My organizations</h2>
+    <button
+      className="button button-primary"
+      onClick={() => setShowCreateOrganization(true)}
+    >
+      Create organization
+    </button>
+  </div>
+
+  {membershipsLoading ? (
+    <p className="form-description">Loading your organizations...</p>
+  ) : membershipsError ? (
+    <p className="auth-message auth-error">{membershipsError}</p>
+  ) : memberships.length === 0 ? (
+    <p className="form-description">
+      You haven't joined any organizations yet. Create an organization
+      or accept an invitation to get started.
+    </p>
+  ) : (
+    <div className="membership-list">
+      {memberships.map((membership) => (
+        <article className="membership-item" key={membership.id}>
+          <div className="membership-organization">
+            {membership.organization.logoUrl ? (
+              <img
+                src={membership.organization.logoUrl}
+                alt=""
+                className="membership-logo"
+              />
+            ) : (
+              <div className="membership-logo-placeholder">
+                {membership.organization.name?.charAt(0).toUpperCase()}
+              </div>
+            )}
+
+            <div>
+              <h3>{membership.organization.name}</h3>
+              <p>{membership.organization.email}</p>
+            </div>
+          </div>
+
+          <div className="membership-meta">
+            <span className="membership-role">
+              {membership.role}
+            </span>
+            <span className="membership-status">
+              {membership.status}
+            </span>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
+
+{showCreateOrganization && (
+  <CreateOrganization
+    token={token}
+    onCreated={handleOrganizationCreated}
+    onCancel={() => setShowCreateOrganization(false)}
+  />
+)}
+
+<section className="profile-card invitation-card">
+  <h2>Join an organization</h2>
+  <p className="form-description">
+    Have an invitation code? Enter it below to join an organization.
+  </p>
+
+  {invitationError && (
+    <p className="auth-message auth-error">{invitationError}</p>
+  )}
+
+  {invitationSuccess && (
+    <p className="auth-message auth-success">{invitationSuccess}</p>
+  )}
+
+  <form onSubmit={handleAcceptInvitation} className="auth-form">
+    <label>
+      Invitation code
+      <input
+        value={invitationCode}
+        onChange={(event) => setInvitationCode(event.target.value)}
+        placeholder="Enter your invitation code"
+        required
+      />
+    </label>
+
+    <button
+      type="submit"
+      className="button button-primary auth-submit"
+      disabled={invitationLoading}
+    >
+      {invitationLoading ? 'Joining...' : 'Accept invitation'}
+    </button>
+  </form>
+</section>
+
 
           <section className="dashboard-explore-card">
             <div>

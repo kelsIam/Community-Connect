@@ -860,3 +860,121 @@
     flex-wrap: wrap;
   }
 }
+
+/* Organization membership dashboard */
+
+.membership-card,
+.invitation-card {
+  margin-top: 25px;
+}
+
+.form-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.membership-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.membership-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.membership-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.membership-organization {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+}
+
+.membership-logo,
+.membership-logo-placeholder {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.membership-logo-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--green-light);
+  color: var(--green);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.membership-organization h3 {
+  margin: 0 0 5px;
+  color: var(--green-dark);
+  font-size: 16px;
+}
+
+.membership-organization p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.membership-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.membership-role,
+.membership-status {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.organization-form-card {
+  margin-top: 25px;
+}
+
+.organization-form-card .auth-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+@media (max-width: 600px) {
+  .membership-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .membership-meta {
+    justify-content: flex-start;
+  }
+
+  .membership-card .profile-card-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
