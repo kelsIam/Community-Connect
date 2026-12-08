@@ -7,10 +7,12 @@ package com.communityconnect.backend.dto;
 import java.time.LocalDateTime;
 
 public class MembershipResponse {
-
     private Long id;
     private Long userId;
     private Long organizationId;
+    private String firstName;
+    private String lastName;
+    private String email;
     private String role;
     private String status;
     private LocalDateTime joinedAt;
@@ -19,14 +21,17 @@ public class MembershipResponse {
 
     public MembershipResponse() {}
 
-    public MembershipResponse(Long id, Long userId, Long organizationId,
-                              String role, String status,
+    public MembershipResponse(Long id, Long userId, Long organizationId, String firstName,
+                              String lastName, String email, String role, String status,
                               LocalDateTime joinedAt,
                               LocalDateTime createdAt,
                               LocalDateTime updatedAt) {
         this.id = id;
         this.userId = userId;
         this.organizationId = organizationId;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
         this.role = role;
         this.status = status;
         this.joinedAt = joinedAt;
@@ -56,6 +61,30 @@ public class MembershipResponse {
 
     public void setOrganizationId(Long organizationId) {
         this.organizationId = organizationId;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getRole() {

@@ -4,11 +4,13 @@ import Register from './components/Register.jsx'
 import Login from './components/Login.jsx'
 import Organizations from './components/Organizations.jsx'
 import Dashboard from './components/Dashboard.jsx'
+import OrganizationManagement from './components/OrganizationManagement.jsx'
 
 function App() {
 //connecting form to landing page -- view state and conditional rendering
     const [view, setView] = useState('home')
     const[auth, setAuth] = useState(null)
+    const [managedOrganization, setManagedOrganization] = useState(null)
 
     //login
     function handleLogin(token, user){
@@ -57,6 +59,22 @@ function App() {
                 onUserUpdate={(updatedUser) => {setAuth((previous) => ({...previous, user: updatedUser,}))}}
                 onLogout={handleLogout}
                 onExploreOrganizations={() => setView('organizations')}
+                onManageOrganization={(organization, membership) => {
+                    setManagedOrganization({organization, membership})
+                    setView('manageOrganization')}}
+            />
+        )
+    }
+
+    //org management view
+    if (view === 'manageOrganization' && managedOrganization) {
+        return (
+            <OrganizationManagement
+                organization={managedOrganization.organization}
+                membership={managedOrganization.membership}
+                token={auth.token}
+                currentUserId={auth.user.id}
+                onBack={() => setView('dashboard')}
             />
         )
     }

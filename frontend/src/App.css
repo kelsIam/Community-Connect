@@ -978,3 +978,178 @@
     flex-direction: column;
   }
 }
+
+/* Organization management */
+
+.organization-overview,
+.organization-members-card {
+  margin-top: 25px;
+}
+
+.organization-overview h2 {
+  margin: 0 0 15px;
+  color: var(--green-dark);
+}
+
+.organization-overview > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.organization-overview-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.organization-overview-details a {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+.admin-indicator {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.member-count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.organization-member-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.organization-member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.organization-member:last-child {
+  border-bottom: none;
+}
+
+.organization-member-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.member-avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--green-light);
+  color: var(--green);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.member-identity h3 {
+  margin: 0 0 5px;
+  color: var(--green-dark);
+  font-size: 15px;
+}
+
+.member-identity p {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.you-label {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.member-status {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.status-active {
+  color: var(--green);
+}
+
+.status-inactive {
+  color: #a15a4a;
+}
+
+.member-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.member-controls select {
+  min-width: 115px;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+}
+
+.member-action {
+  font-size: 12px;
+}
+
+.button-danger {
+  padding: 10px 15px;
+  border: 1px solid #d8a9a0;
+  border-radius: 8px;
+  background: white;
+  color: #a15a4a;
+  font-weight: 600;
+}
+
+.button-danger:hover {
+  background: #fbf0ee;
+}
+
+.membership-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 650px) {
+  .organization-member {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .member-controls {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .membership-actions {
+    width: 100%;
+  }
+}

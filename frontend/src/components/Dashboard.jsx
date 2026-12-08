@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import CreateOrganization from './CreateOrganization'
 import { apiRequest } from '../services/api'
 
-function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations }) {
+function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations, onManageOrganization }) {
   const [editing, setEditing] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -143,6 +143,26 @@ function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations
       setShowCreateOrganization(false)
       setSuccess(`${organization.name} was created successfully.`)
       loadMemberships()
+    }
+
+    //leave an org
+    async function handleLeaveOrganization(membershipId) {
+      setError('')
+      setSuccess('')
+
+      try {
+        await apiRequest(`/api/memberships/${membershipId}`, {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        setSuccess('You have left the organization.')
+        await loadMemberships()
+      } catch (err) {
+        setError(err.message)
+      }
     }
 
   return (
@@ -375,6 +395,28 @@ function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations
               {membership.status}
             </span>
           </div>
+            {/* buttons for each membership card*/}
+            <div className="membership-actions">
+                {/*active admin only members*/}
+              {membership.role === 'ADMIN' && membership.status === 'ACTIVE' ? (
+                <button
+                  className="button button-outline"
+                  onClick={() =>
+                    onManageOrganization(membership.organization, membership)
+                  }
+                >
+                  Manage
+                </button>
+                   //active only members, non-admin
+              ) : membership.status === 'ACTIVE' ? (
+                <button
+                  className="button button-outline"
+                  onClick={() => handleLeaveOrganization(membership.id)}
+                >
+                  Leave organization
+                </button>
+              ) : null}
+            </div>
         </article>
       ))}
     </div>
