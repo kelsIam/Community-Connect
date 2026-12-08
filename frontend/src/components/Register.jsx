@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { apiRequest } from '../services/api'
 
-function Register({ onBack }) {
+function Register({ onBack, onLoginRedirect }) {
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -68,7 +68,17 @@ function Register({ onBack }) {
         </p>
 
         {error && <p className="auth-message auth-error">{error}</p>}
-        {success && <p className="auth-message auth-success">{success}</p>}
+        {success && (
+            <div className="registration-success">
+            <p className="auth-message auth-success">{success}</p>
+            <button className="button button-primary auth-submit"
+              onClick={() => {
+                onBack()
+                // Parent will switch to login instead of home.
+                if (onLoginRedirect) { onLoginRedirect() } }} > Go to login
+            </button>
+            </div>
+        )}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="auth-name-fields">

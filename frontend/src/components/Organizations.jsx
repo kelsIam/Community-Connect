@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react'
 import {apiRequest} from '../services/api'
 
-function Organizations({onLogin, onBack}) {
+function Organizations({isLoggedIn, onDashboard, onBack}) {
     //useStates for allOrgs, selectedOrg, loading, error
     const [organizations, setOrganizations] = useState([])
      const [selectedOrganization, setSelectedOrganization] = useState(null)
@@ -61,6 +61,9 @@ function Organizations({onLogin, onBack}) {
             <main className="organizations-page">
                 <div className="organizations-container">
                     <button className="auth-back" onClick={handleBackToDirectory} > ← Back to organizations </button>
+                    {isLoggedIn && (
+                        <button className="button button-outline" onClick={onDashboard} > My dashboard </button>
+                    )}
                     <section className="organization-detail"> {org.logoUrl && (
                         <img className="organization-detail-logo" src={org.logoUrl} alt={`${org.name} logo`}/> )}
                         <span className="eyebrow">COMMUNITY ORGANIZATION</span>
@@ -94,6 +97,9 @@ function Organizations({onLogin, onBack}) {
         <main className="organizations-page">
             <div className="organizations-container">
                 <button className="auth-back" onClick={onBack}> ← Back to home </button>
+                {isLoggedIn && (
+                    <button className="button button-outline" onClick={onDashboard} > My dashboard </button>
+                )}
                 <div className="organizations-heading">
                     <span className="eyebrow">FIND YOUR COMMUNITY</span>
                     <h1>Explore organizations</h1>

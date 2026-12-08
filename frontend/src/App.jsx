@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Register from './components/Register.jsx'
 import Login from './components/Login.jsx'
 import Organizations from './components/Organizations.jsx'
+import Dashboard from './components/Dashboard.jsx'
 
 function App() {
 //connecting form to landing page -- view state and conditional rendering
@@ -21,8 +22,13 @@ function App() {
         setView('home')
     }
 
-    if (view === 'register'){
-        return <Register onBack = {() => setView('home')} />
+    if (view === 'register') {
+        return (
+            <Register
+                onBack={() => setView('home')}
+                onLoginRedirect={() => setView('login')}
+            />
+        )
     }
 
     if (view === 'login'){
@@ -35,35 +41,25 @@ function App() {
     if (view === 'organizations') {
         return (
             <Organizations
-            onBack={() => setView('home')}
+                onBack={() => setView('home')}
+                onDashboard={() => setView('dashboard')}
+                isLoggedIn={Boolean(auth)}
             />
         )
     }
 
     //dashboard
-  if(view === 'dashboard'){
-      return (
-          <div className = "app">
-              <header className ="navbar">
-                  <a href="/" className="brand">
-                    <span className="brand-icon">C</span>
-                    <span>Community Connect</span>
-                  </a>
-                  <button className="button button-outline" onClick={handleLogout}> Log out </button>
-              </header>
-              <main className="dashboard-page">
-                <section className="dashboard-card">
-                    <span className="eyebrow">YOUR COMMUNITY</span>
-                        <h1>Welcome, {auth.user.firstName}!</h1>
-                            <p> You're successfully logged in to Community Connect. </p>
-                            <p className="dashboard-email">{auth.user.email}</p>
-                            <button className="button button-primary" onClick={() => setView('organizations')}>
-                              Explore organizations
-                            </button>
-                </section>
-              </main>
-          </div>
-      )}
+    if (view === 'dashboard') {
+        return (
+            <Dashboard
+                user={auth.user}
+                token={auth.token}
+                onUserUpdate={(updatedUser) => {setAuth((previous) => ({...previous, user: updatedUser,}))}}
+                onLogout={handleLogout}
+                onExploreOrganizations={() => setView('organizations')}
+            />
+        )
+    }
 
   return (
       <div className="app">
