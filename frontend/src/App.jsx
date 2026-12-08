@@ -2,13 +2,56 @@
 import './App.css'
 import { useState } from 'react'
 import Register from './components/Register.jsx'
+import Login from './components/Login.jsx'
 
 function App() {
 //connecting form to landing page -- view state and conditional rendering
     const [view, setView] = useState('home')
+    const[auth, setAuth] = useState(null)
+
+    //login
+    function handleLogin(token, user){
+        setAuth({token, user})
+        setView('dashboard')
+    }
+
+    //logout
+    function handleLogout(){
+        setAuth(null)
+        setView('home')
+    }
+
     if (view === 'register'){
         return <Register onBack = {() => setView('home')} />
     }
+    if (view === 'login'){
+        return (
+            <Login onLogin={handleLogin} onBack = {() => setView('home')} />
+        )
+    }
+
+    //dashboard
+  if(view === 'dashboard'){
+      return (
+          <div className = "app">
+              <header className ="navbar">
+                  <a href="/" className="brand">
+                    <span className="brand-icon">C</span>
+                    <span>Community Connect</span>
+                  </a>
+                  <button className="button button-outline" onClick={handleLogout}> Log out </button>
+              </header>
+              <main className="dashboard-page">
+                <section className="dashboard-card">
+                    <span className="eyebrow">YOUR COMMUNITY</span>
+                        <h1>Welcome, {auth.user.firstName}!</h1>
+                            <p> You're successfully logged in to Community Connect. </p>
+                            <p className="dashboard-email">{auth.user.email}</p>
+                </section>
+              </main>
+          </div>
+      )}
+
   return (
     <div className="app">
       <header className="navbar">
@@ -23,7 +66,7 @@ function App() {
         </nav>
 
         <div className="nav-actions">
-          <button className="button button-outline">Log in</button>
+          <button className="button button-outline" onClick={() => setView('login')}>Log in</button>
           <button className="button button-primary" onClick={() => setView('register')}>Sign up</button>
         </div>
       </header>
