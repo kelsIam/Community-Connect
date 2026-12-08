@@ -1,8 +1,8 @@
-
 import './App.css'
 import { useState } from 'react'
 import Register from './components/Register.jsx'
 import Login from './components/Login.jsx'
+import Organizations from './components/Organizations.jsx'
 
 function App() {
 //connecting form to landing page -- view state and conditional rendering
@@ -24,9 +24,19 @@ function App() {
     if (view === 'register'){
         return <Register onBack = {() => setView('home')} />
     }
+
     if (view === 'login'){
         return (
             <Login onLogin={handleLogin} onBack = {() => setView('home')} />
+        )
+    }
+
+    //org directory
+    if (view === 'organizations') {
+        return (
+            <Organizations
+            onBack={() => setView('home')}
+            />
         )
     }
 
@@ -47,21 +57,26 @@ function App() {
                         <h1>Welcome, {auth.user.firstName}!</h1>
                             <p> You're successfully logged in to Community Connect. </p>
                             <p className="dashboard-email">{auth.user.email}</p>
+                            <button className="button button-primary" onClick={() => setView('organizations')}>
+                              Explore organizations
+                            </button>
                 </section>
               </main>
           </div>
       )}
 
   return (
-    <div className="app">
-      <header className="navbar">
-        <a href="/" className="brand">
-          <span className="brand-icon">C</span>
-          <span>Community Connect</span>
-        </a>
+      <div className="app">
+          <header className="navbar">
+              <a href="/" className="brand">
+              <span className="brand-icon">C</span>
+              <span>Community Connect</span>
+              </a>
 
         <nav className="nav-links">
-          <a href="#organizations">Explore Organizations</a>
+          <a href="#organizations" onClick={(event) => { event.preventDefault(), setView('organizations') }} >
+            Explore Organizations
+          </a>
           <a href="#about">About</a>
         </nav>
 
@@ -88,7 +103,7 @@ function App() {
             </p>
 
             <div className="hero-actions">
-              <button className="button button-primary button-large">
+              <button className="button button-primary button-large"  onClick={() => setView('organizations')}>
                 Explore organizations
               </button>
               <button className="button button-outline button-large" onClick={() => setView('register')}>
