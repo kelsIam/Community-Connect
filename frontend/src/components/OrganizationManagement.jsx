@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiRequest } from '../services/api'
 
-function OrganizationManagement({
-  organization,
-  membership,
-  token,
-  currentUserId,
-  onBack,
-}) {
+function OrganizationManagement({ organization, membership, token, currentUserId, onBack,}) {
   const [members, setMembers] = useState([])
   const [roleChanges, setRoleChanges] = useState({})
   const [loading, setLoading] = useState(true)
   const [savingId, setSavingId] = useState(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+
+  //for invitation code
+  const [inviteRole, setInviteRole] = useState('MEMBER')
+  const [inviteCode, setInviteCode] = useState('')
+  const [inviteLoading, setInviteLoading] = useState(false)
 
 // make member-loading function stable, effect doesn't trigger React hooks lint warning
   const loadMembers = useCallback(async () => {
@@ -110,6 +109,49 @@ function OrganizationManagement({
     }
   }
 
+    //invitation creation
+    async function handleCreateInvitation() {
+      setError('')
+      setSuccess('')
+      setInviteCode('')
+      setInviteLoading(true)
+
+      try {
+        // Set expiration to seven days from now, using local time.
+        const expiration = new Date()
+        expiration.setDate(expiration.getDate() + 7)
+
+        const pad = (value) => String(value).padStart(2, '0')
+
+        const expiresAt =
+          `${expiration.getFullYear()}-` +
+          `${pad(expiration.getMonth() + 1)}-` +
+          `${pad(expiration.getDate())}T` +
+          `${pad(expiration.getHours())}:` +
+          `${pad(expiration.getMinutes())}:` +
+          `${pad(expiration.getSeconds())}`
+
+        const invitation = await apiRequest('/api/invitations', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            organizationId: organization.id,
+            role: inviteRole,
+            expiresAt,
+          }),
+        })
+
+        setInviteCode(invitation.code)
+        setSuccess('Invitation created successfully.')
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setInviteLoading(false)
+      }
+    }
+
   return (
     <main className="dashboard-page">
       <div className="dashboard-container">
@@ -146,6 +188,70 @@ function OrganizationManagement({
           <p className="admin-indicator">
             Your role: {membership.role}
           </p>
+        </section>
+
+        {/* invitation creation*/}
+        <section className="profile-card organization-invite-card">
+          <h2>Invite a Member</h2>
+
+          <p className="form-description">
+            Generate an invitation code to share with someone who wants
+            to join your organization.
+          </p>
+
+          <div className="invite-form">
+            <label htmlFor="invite-role">Membership role</label>
+
+            <select
+              id="invite-role"
+              value={inviteRole}
+              onChange={(event) => setInviteRole(event.target.value)}
+            >
+              <option value="MEMBER">Member</option>
+              <option value="VOLUNTEER">Volunteer</option>
+            </select>
+
+            <p className="form-description">
+              Invitation codes expire after seven days.
+            </p>
+
+            <button
+              className="button button-primary"
+              onClick={handleCreateInvitation}
+              disabled={inviteLoading}
+            >
+              {inviteLoading ? 'Generating...' : 'Generate Invite Code'}
+            </button>
+          </div>
+
+          {inviteCode && (
+            <div className="invite-code-result">
+              <h3>Your invitation code</h3>
+
+              <div className="invite-code-display">
+                <code>{inviteCode}</code>
+
+                <button
+                  className="button button-outline"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(inviteCode)
+                      setSuccess('Invitation code copied to clipboard.')
+                    } catch {
+                      setError('Unable to copy the code. Please copy it manually.')
+                    }
+                  }}
+                >
+                  Copy Code
+                </button>
+              </div>
+
+              <p className="form-description">
+                Share this code with the person you want to invite.
+                They can enter it after logging in to join your organization.
+              </p>
+            </div>
+          )}
         </section>
 
         <section className="profile-card organization-members-card">

@@ -14,10 +14,6 @@ public class InvitationRequest {
     @Positive(message = "Organization ID must be positive.")
     private Long organizationId;
 
-    @NotNull(message = "Creator user ID is required.")
-    @Positive(message = "Creator user ID must be positive.")
-    private Long createdByUserId;
-
     @NotNull(message = "Invitation role is required.")
     @Pattern(
             regexp = "(?i)ADMIN|VOLUNTEER|MEMBER",
@@ -31,10 +27,9 @@ public class InvitationRequest {
 
     public InvitationRequest() {}
 
-    public InvitationRequest(Long organizationId, Long createdByUserId,
+    public InvitationRequest(Long organizationId,
                              String role, LocalDateTime expiresAt) {
         this.organizationId = organizationId;
-        this.createdByUserId = createdByUserId;
         this.role = role;
         this.expiresAt = expiresAt;
     }
@@ -45,14 +40,6 @@ public class InvitationRequest {
 
     public void setOrganizationId(Long organizationId) {
         this.organizationId = organizationId;
-    }
-
-    public Long getCreatedByUserId() {
-        return createdByUserId;
-    }
-
-    public void setCreatedByUserId(Long createdByUserId) {
-        this.createdByUserId = createdByUserId;
     }
 
     public String getRole() {
