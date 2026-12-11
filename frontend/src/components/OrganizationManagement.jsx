@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiRequest } from '../services/api'
 
 function OrganizationManagement({ organization, membership, token, currentUserId, onBack,}) {
@@ -15,37 +15,45 @@ function OrganizationManagement({ organization, membership, token, currentUserId
   const [inviteLoading, setInviteLoading] = useState(false)
 
 // make member-loading function stable, effect doesn't trigger React hooks lint warning
-  const loadMembers = useCallback(async () => {
-    setLoading(true)
-    setError('')
+  // Load organization members when the page renders
+  useEffect(() => {
+    let cancelled = false
 
-    try {
-      const data = await apiRequest(
-        `/api/memberships/organization/${organization.id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+    apiRequest(
+      `/api/memberships/organization/${organization.id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
-      )
+      },
+    )
+      .then((data) => {
+        if (cancelled) return
 
-      setMembers(data)
+        setMembers(data)
 
-      const initialRoles = {}
-      data.forEach((member) => {
-        initialRoles[member.id] = member.role
+        const initialRoles = {}
+        data.forEach((member) => {
+          initialRoles[member.id] = member.role
+        })
+
+        setRoleChanges(initialRoles)
       })
-      setRoleChanges(initialRoles)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setLoading(false)
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      cancelled = true
     }
   }, [organization.id, token])
-
-  useEffect(() => {
-    loadMembers()
-  }, [loadMembers])
 
   async function handleRoleUpdate(memberId) {
     setError('')

@@ -84,31 +84,82 @@ function Dashboard({ user, token, onUserUpdate, onLogout, onExploreOrganizations
     }
   }
 
-//load memberships
-    const loadMemberships = useCallback(async () => { setMembershipsLoading(true), setMembershipsError('')
-        try {
-            const membershipData = await apiRequest(
-            `/api/memberships/user/${user.id}`,
-            { headers: { Authorization: `Bearer ${token}`, }, }, )
-            const membershipList = await Promise.all( membershipData.map(async (membership) => {
-                const organization = await apiRequest(
-                `/api/organizations/${membership.organizationId}`,
-                { headers: { Authorization: `Bearer ${token}`, }, }, )
-            return { ...membership, organization, } }), )
-            setMemberships(membershipList)
-        } catch (err) {
-            setMembershipsError(err.message)
-        } finally {
-            setMembershipsLoading(false)
-        }
-    }, [user.id, token])
+// Fetch memberships and their associated organizations
+    //retrieves the data without changing React state
+const fetchMemberships = useCallback(async () => {
+  const membershipData = await apiRequest(
+    `/api/memberships/user/${user.id}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  )
+
+  return Promise.all(
+    membershipData.map(async (membership) => {
+      const organization = await apiRequest(
+        `/api/organizations/${membership.organizationId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+
+      return { ...membership, organization }
+    }),
+  )
+}, [user.id, token])
+
+// Update membership state when manually refreshing
+    //still handles manual refreshes afer user actions
+const loadMemberships = useCallback(async () => {
+  try {
+    const membershipList = await fetchMemberships()
+    setMemberships(membershipList)
+    setMembershipsError('')
+  } catch (err) {
+    setMembershipsError(err.message)
+  } finally {
+    setMembershipsLoading(false)
+  }
+}, [fetchMemberships])
+
+// Load memberships when the dashboard first renders
+    //handles the initial laod through promise callbacks
+       //cancellation check prevents state updates if the component unmounts before the request finishes
+useEffect(() => {
+  let cancelled = false
+
+  fetchMemberships()
+    .then((membershipList) => {
+      if (!cancelled) {
+        setMemberships(membershipList)
+      }
+    })
+    .catch((err) => {
+      if (!cancelled) {
+        setMembershipsError(err.message)
+      }
+    })
+    .finally(() => {
+      if (!cancelled) {
+        setMembershipsLoading(false)
+      }
+    })
+
+  return () => {
+    cancelled = true
+  }
+}, [fetchMemberships])
 
     //uses existing {userId} endpoint
     //fetches each associated org to display name//keeps dashboard's org list tied to the logged-in user
     //prevents the effect from depending on a newly created function on every render
-    useEffect(() => {
-      loadMemberships()
-    }, [loadMemberships])
+//     useEffect(() => {
+//       loadMemberships()
+//     }, [loadMemberships])
 
     //accept an Invite
     async function handleAcceptInvitation(event) {
